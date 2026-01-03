@@ -1,0 +1,201 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Happy B-Day Greyssieee</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #14142b, #05050d);
+      font-family: 'Segoe UI', sans-serif;
+      color: #fff;
+      overflow: hidden;
+    }audio { display: none; }
+
+.stars {
+  position: fixed;
+  inset: 0;
+  background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><circle cx="2" cy="2" r="1" fill="white" opacity="0.6"/></svg>');
+  animation: drift 120s linear infinite;
+  opacity: 0.4;
+}
+
+@keyframes drift {
+  from { background-position: 0 0; }
+  to { background-position: -1000px 1000px; }
+}
+
+.scene {
+  perspective: 1400px;
+  text-align: center;
+  animation: float 7s ease-in-out infinite;
+  z-index: 2;
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+
+.cake {
+  position: relative;
+  width: 250px;
+  height: 155px;
+  background: linear-gradient(#ff9aa2, #ff6f91);
+  border-radius: 0 0 40px 40px;
+  transform-style: preserve-3d;
+  transform: rotateX(18deg);
+  box-shadow: 0 60px 100px rgba(0,0,0,0.75);
+}
+
+.cake::before {
+  content: '';
+  position: absolute;
+  top: -40px;
+  left: 0;
+  width: 250px;
+  height: 80px;
+  background: radial-gradient(circle at top, #fff7d6, #ffc75f);
+  border-radius: 50%;
+  transform: translateZ(25px);
+}
+
+.cake-text {
+  position: absolute;
+  top: -10px;
+  width: 100%;
+  text-align: center;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: #fff;
+  text-shadow: 0 3px 12px rgba(0,0,0,0.6);
+  transform: translateZ(35px);
+}
+
+.candle {
+  position: absolute;
+  top: -90px;
+  left: 50%;
+  transform: translateX(-50%) translateZ(45px);
+  width: 16px;
+  height: 65px;
+  background: repeating-linear-gradient(45deg,#fff,#fff 4px,#ffb3c6 4px,#ffb3c6 8px);
+  border-radius: 8px;
+}
+
+.flame {
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 26px;
+  background: radial-gradient(circle at bottom, #ffe066, #ff6b00);
+  border-radius: 50% 50% 50% 50%;
+  animation: flicker 0.18s infinite alternate;
+  box-shadow: 0 0 30px rgba(255,200,0,0.9);
+}
+
+@keyframes flicker {
+  from { transform: translateX(-50%) scale(1); opacity: 1; }
+  to { transform: translateX(-50%) scale(1.2); opacity: 0.85; }
+}
+
+.intro {
+  margin-top: 18px;
+  font-size: 0.9em;
+  opacity: 0.7;
+  transition: opacity 1s ease;
+}
+
+.letter {
+  opacity: 0;
+  max-width: 360px;
+  margin-top: 42px;
+  font-size: 1.1em;
+  line-height: 1.8;
+  transition: opacity 3s ease;
+}
+
+.letter.show { opacity: 1; }
+
+  </style>
+</head>
+<body><div class="stars"></div><audio autoplay loop>
+  <source src="music.mp3" type="audio/mpeg" />
+</audio><div class="scene">
+  <div class="cake">
+    <div class="cake-text">happy b-day Greyssieee</div>
+    <div class="candle">
+      <div class="flame" id="flame"></div>
+    </div>
+  </div>  <div class="intro" id="intro">when the candle goes out, I hope you see yourself the way I see you</div>  <div class="letter" id="letter">
+    Hey Greyssieee,
+    <br><br>
+    I know life hasn’t always been gentle with you.
+    There were days you felt lost, tired, unsure of who you were becoming —
+    yet somehow, you kept going.
+    <br><br>
+    I hope you never forget this:
+    every version of you that survived those days matters.
+    The quiet strength, the soft heart, the way you feel things so deeply —
+    that’s not weakness. That’s your magic.
+    <br><br>
+    On your birthday, I don’t wish you perfection.
+    I wish you peace.
+    I wish you moments where breathing feels lighter,
+    and nights where your heart finally feels safe.
+    <br><br>
+    Happy birthday.
+    You are deeply loved, exactly as you are.
+    <br><br>
+    — always here 🤍
+  </div>
+</div><script>
+  let blown = false;
+
+  async function initMic() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const audioContext = new AudioContext();
+      const mic = audioContext.createMediaStreamSource(stream);
+      const analyser = audioContext.createAnalyser();
+      mic.connect(analyser);
+      analyser.fftSize = 256;
+      const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+      function detectBlow() {
+        analyser.getByteFrequencyData(dataArray);
+        const volume = dataArray.reduce((a, b) => a + b) / dataArray.length;
+        if (volume > 65 && !blown) {
+          blown = true;
+          blowOut();
+        }
+        requestAnimationFrame(detectBlow);
+      }
+      detectBlow();
+    } catch (e) {
+      document.querySelector('.candle').onclick = blowOut;
+    }
+  }
+
+  function blowOut() {
+    const flame = document.getElementById('flame');
+    const letter = document.getElementById('letter');
+    const intro = document.getElementById('intro');
+
+    if (flame) flame.remove();
+    intro.style.opacity = 0;
+
+    setTimeout(() => {
+      letter.classList.add('show');
+    }, 1200);
+  }
+
+  initMic();
+</script></body>
+</html>
